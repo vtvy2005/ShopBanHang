@@ -1,7 +1,16 @@
+﻿using _02_BaiTap.Models;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddSingleton<DbHelper>();//DI cho chuỗi kết nối đến database
+builder.Services.AddScoped<ProductModel>();//DI cho dữ liệu sản phẩm từ database
+
+builder.Services.AddScoped<CartModel>();
+
 
 var app = builder.Build();
 
@@ -20,8 +29,17 @@ app.UseRouting();
 
 app.UseAuthorization();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllerRoute(
+        name: "areas",
+        pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
+    );
+
+    endpoints.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}"
+    );
+});
 
 app.Run();
