@@ -1,8 +1,10 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model _02_BaiTap.Models.SingleProduct;
+
 @{
+	ViewData["Title"] = "Detail";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 }
+<!--Trong Tinh - Chi tiết sản phẩm từ trang product  - 10/10/2025  -->
 <div class="product">
 	<div class="container">
 		<div class="product-price1">
@@ -10,15 +12,30 @@
 				<div class="col-md-7 single-top">
 					<div class="flexslider">
 						<ul class="slides">
-							<li data-thumb="~/images/si.jpg">
-								<div class="thumb-image"> <img src="~/images/si.jpg" data-imagezoom="true" class="img-responsive" alt="" /> </div>
+
+							<!-- Ảnh chính lấy từ sản phẩm -->
+
+							<li data-thumb="@Url.Content(Model.sp.HinhAnh)">
+								<div class="thumb-image">
+									<img src="@Url.Content(Model.sp.HinhAnh)"
+										 data-imagezoom="true"
+										 class="img-responsive"
+										 alt="@Model.sp.TenSP" />
+								</div>
 							</li>
-							<li data-thumb="~/images/si2.jpg">
-								<div class="thumb-image"> <img src="~/images/si2.jpg" data-imagezoom="true" class="img-responsive" alt="" /> </div>
+
+							<li data-thumb="@Url.Content("~/images/si2.jpg")">
+								<div class="thumb-image">
+									<img src="@Url.Content("~/images/si2.jpg")" data-imagezoom="true" class="img-responsive" alt="" />
+								</div>
 							</li>
-							<li data-thumb="~/images/si3.jpg">
-								<div class="thumb-image"> <img src="~/images/si3.jpg" data-imagezoom="true" class="img-responsive" alt="" /> </div>
+
+							<li data-thumb="@Url.Content("~/images/si3.jpg")">
+								<div class="thumb-image">
+									<img src="@Url.Content("~/images/si3.jpg")" data-imagezoom="true" class="img-responsive" alt="" />
+								</div>
 							</li>
+
 						</ul>
 					</div>
 					<script src="~/js/imagezoom.js"></script>
@@ -36,15 +53,24 @@
 				</div>
 				<div class="col-md-5 single-top-in simpleCart_shelfItem">
 					<div class="single-para ">
-						<h4>Lighting Wood Carved Mop Glass Double Wall Lamp </h4>
-						<h5 class="item_price">$ 500.00</h5>
-						<p class="para">Lorem ipsum dolor sit amet, consectetuer adipiscing elit, Vivamus porttitor tincidunt elementum nisi a, euismod rhoncus urna. Curabitur scelerisque vulputate diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat </p>
+						<h4>@Model.sp.TenSP </h4>
+						@if (Model.sp.DonGiaKhuyenMai != null)
+						{
+							<h5 class="item_price">@Model.sp.DonGiaKhuyenMai</h5>
+
+						}
+						else
+						{
+							<h5 class="item_price">@Model.sp.DonGia</h5>
+
+						}
+						<p class="para">@Model.sp.MoTa </p>
 						<div class="prdt-info-grid">
 							<ul>
-								<li>- Brand : Fos Lighting</li>
-								<li>- Dimensions : (LXBXH) in cms of...</li>
-								<li>- Color : Brown</li>
-								<li>- Material : Wood</li>
+								<li>- Thương hiệu : @Model.sp.thuongHieu</li>
+								<li>- Kích thước :@Model.sp.kichThuoc</li>
+								<li>- Màu sắc : @Model.sp.mauSac</li>
+								<li>- Vật Liệu : </li>
 							</ul>
 						</div>
 						<div class="check">
@@ -63,44 +89,30 @@
 			</div>
 		</div>
 		<div class="bottom-prdt">
-			<div class="btm-grid-sec">
-				<div class="col-md-2 btm-grid">
-					<a href="product.html">
-						<img src="~/images/p3.jpg" alt="" />
-						<h4>Product#1</h4>
-						<span>$1200</span>
+
+			@foreach (var sp in Model.splq.Take(4))
+			{
+				<div class="col-md-3 feature-grid">
+					<a asp-controller="Home" asp-action="Single" asp-route-id="@sp.MaSP_Code">
+						<img src="@sp.HinhAnh" alt="@sp.TenSP" />
+						<div class="arrival-info">
+							<h4>@sp.TenSP</h4>
+							<p>@String.Format("{0:N0} đ", sp.DonGia)</p>
+
+							@if (sp.DonGiaKhuyenMai != null && sp.DonGiaKhuyenMai < sp.DonGia)
+							{
+								<span class="pric1"><del>@String.Format("{0:N0} đ", sp.DonGia)</del></span>
+								<span class="disc">[Giảm @((int)(((sp.DonGia - sp.DonGiaKhuyenMai) / sp.DonGia) * 100))%]</span>
+							}
+						</div>
+						<div class="viw">
+							<a asp-controller="Home" asp-action="Single" asp-route-id="@sp.MaSP_Code">
+								<span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span> View
+							</a>
+						</div>
 					</a>
 				</div>
-				<div class="col-md-2 btm-grid">
-					<a href="product.html">
-						<img src="~/images/p10.jpg" alt="" />
-						<h4>Product#1</h4>
-						<span>$700</span>
-					</a>
-				</div>
-				<div class="col-md-2 btm-grid">
-					<a href="product.html">
-						<img src="~/images/p5.jpg" alt="" />
-						<h4>Product#1</h4>
-						<span>$1300</span>
-					</a>
-				</div>
-				<div class="col-md-2 btm-grid">
-					<a href="product.html">
-						<img src="~/images/p4.jpg" alt="" />
-						<h4>Product#1</h4>
-						<span>$9000</span>
-					</a>
-				</div>
-				<div class="col-md-2 btm-grid">
-					<a href="product.html">
-						<img src="~/images/p2.jpg" alt="" />
-						<h4>Product#1</h4>
-						<span>$450</span>
-					</a>
-				</div>
-				<div class="clearfix"></div>
-			</div>
+			}
 		</div>
 	</div>
 </div>
