@@ -5,7 +5,7 @@ namespace _02_BaiTap.Controllers
 {
     public class ProductController : Controller
     {
-        public IActionResult Product()
+        public IActionResult Index()
         {
             return View();
         }
