@@ -1,0 +1,81 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+<!--Lê Công Định ngày 9/10-->
+@using _02_BaiTap.Models;
+@model IEnumerable<_02_BaiTap.Models.Product>
+
+@{
+    ViewData["Title"] = "admin";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+    <div id="page-wrapper">
+        <div class="container-fluid">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <h1 class="page-header">Manage Product</h1>
+                    </div>
+                    <div id="product-form">    
+                       
+                        <button onclick="window.location.href='@Url.Action("create","Product")'">Thêm sản phẩm</button>
+
+                    </div>
+
+                    <h2>Danh Sách Sản Phẩm</h2>
+                    <table id="productTable">
+                        <thead>
+                            <tr>
+                                <th>STT</th>
+                                <th>Tên SP</th>
+                                <th>Mã Loại Đèn</th>
+                                <th>Hình Ảnh</th>
+                                <th>Thương hiệu</th>
+                                <th>Kich Thước</th>
+                                <th>Vật liệu</th>
+                                <th>màu sắc</th>
+                                <th>Đơn giá </th>
+                                <th>Số Lượng Tồn</th>
+                                <th>Giá Khuyến Mãi</th>
+                                <th>Mô Tả</th>
+                                <th>Trangk Thái</th>
+                                
+                            </tr>
+                            @if(Model!=null && Model.Any())
+                            {
+                                 var stt = 1;
+                            @foreach(var item in Model)
+                            {
+                                <tr>
+                               <th>@stt</th>
+                               <th> @item.TenSp</th >
+                                <th>@item.MaLoaiDen</th>
+                               <th> @item.HinhAnh</th>
+                               <th>@item.ThuongHieu</th>
+                               <th>@item.KichThuoc</th>
+                               <th>@item.VatLieu</th>
+                               <th>@item.MauSac</th>
+                               <th>@item.SoLuongTon</th> 
+                               <th>@item.DonGia</th>
+                               <th>@item.DonGiaKhuyenMai</th>
+                               <th>@item.MoTa</th>
+                               <th>@item.TrangThai</th>
+                                <th>  <a asp-action="Delete" asp-route-id="@item.TenSp" class="btn btn-danger btn-sm"> Xóa</a></th>
+                            </tr>
+                            stt++;
+                        }
+                    }
+                    else
+                    {
+                        <tr> Không có sản phẩm nào</tr>
+                    }
+                </thead>
+                 </table>  
+                    
+
+                </div>
+
+            </div>
+
+        </div>
+    

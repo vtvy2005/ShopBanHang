@@ -1,0 +1,118 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+<!--Lê Công Định ngày 10/10-->
+<!--Chưa đẩy được dữ liệu lên sql-->
+
+<!--_02_BaiTap.Models.Product-->
+@model _02_BaiTap.Models.Product
+@{
+    ViewData["Title"] = "admin";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+<div id="page-wrapper">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-12">
+                <h1 class="page-header">Thêm Sản Phẩm </h1>
+            </div>
+            <form  asp-action="create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="row">
+               
+                <div class="table">
+                    <p> Tên Sản Phẩm</p>
+                    <label asp-for="TenSp"> </label>
+                    <input type="text" asp-for="TenSp" class="form-control" />
+                    <span asp-validation-for="TenSp" class="text-danger"></span>
+                </div>
+                    <div class="table">
+                        <label asp-for="MaLoaiDen"> MÃ Loại Đèn</label>
+                        <select asp-for="MaLoaiDen" class="form-control">
+                            <option value="001">001</option>
+                            <option value="002">002 </option>
+                            <option value="003">003</option>
+                            <option value="004">004</option>
+                            <option value="005">005 </option>
+                            <option value="006">006</option>
+                        </select>
+                    </div>
+                <div class="table">
+                    <p> Hình Ảnh</p>
+                    <input type="file" name="HinhAnh" class="form-control" />
+                </div>
+
+                <div class="table">
+                    <p> Thương Hiệu</p>
+                    <label asp-for="ThuongHieu"></label>
+                    <input type="text" asp-for="ThuongHieu" class="form-control" />
+                </div>
+
+                <div class="table">
+                    <p> Kích Thước</p>
+                    <label asp-for="KichThuoc"></label>
+                    <input asp-for="KichThuoc" class="form-control" />
+                    <span asp-validation-for="KichThuoc" class="text-danger"></span>
+                </div>
+
+                <div class="table">
+                    <p> Vật Liệu</p>
+                    <label asp-for="VatLieu"></label>
+                    <input type="text" asp-for="VatLieu" class="form-control" />
+                </div>
+
+                <div class="table">
+                    <p> Màu Sắc</p>
+                    <label asp-for="MauSac"></label>
+                    <input type="text" asp-for="MauSac" class="form-control" />
+                </div>
+                    <div class="table">
+                        <p> Số Lượng Tồn Kho</p>
+                        <label asp-for="SoLuongTon"></label>
+                        <input type="number" asp-for="SoLuongTon" class="form-control" />
+                        <span asp-validation-for="SoLuongTon" class="text-danger" ></span>
+                    </div>
+                    <div class="table">
+                    <p> Đơn Giá</p>
+                        <label asp-for="DonGia"></label>
+                        <input asp-for="DonGia" class="form-control" />
+                        <span asp-validation-for="DonGia" class="text-danger"></span>
+                </div>
+                <div class="table">
+                    <p> Giá Khuyến Mãi</p>
+                    <label asp-for="DonGiaKhuyenMai"></label>
+                    <input type="number" asp-for="DonGiaKhuyenMai" class="form-control" />
+                    <span asp-validation-for="DonGiaKhuyenMai" class="text-danger"></span>
+                </div>
+                         
+                <div class="col-md-12 mb-3">
+                    <p> Mô Tả Sản Phẩm</p>
+                    <label asp-for="MoTa"></label>
+                    <textarea  asp-for="MoTa" class="form-control" rows="3"></textarea>
+                </div>
+
+
+
+                <div class="table">
+                    <label asp-for="TrangThai"> Trạng Thái</label>
+                    <select asp-for="TrangThai" class="form-control">
+                        <option value="True">True</option>
+                        <option value="False">False </option>
+                        
+                    </select>
+                </div>
+                </div>
+            <button type="submit">Thêm sản phẩm</button>
+
+          
+            <a href="/admin/product">Quay lại</a>
+            </form>
+           
+            </div>
+            </div>
+            </div>
+
+
+
+

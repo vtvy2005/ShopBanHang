@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using _02_BaiTap.Models;
+
 using Microsoft.AspNetCore.Mvc;
 
 namespace _02_BaiTap.Controllers

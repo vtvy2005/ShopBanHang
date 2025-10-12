@@ -1,0 +1,23 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+<!--Lê Công Định ngày 10/10-->
+<!--Chưa xử lý được dữ liệu -->
+@model _02_BaiTap.Models.Product
+@{
+    ViewData["Title"] = "admin";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+<h4>Bạn có chắc muốn xóa sản phẩm này không?</h4>
+<hr />
+        
+<div>
+
+</div>
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
+
+
