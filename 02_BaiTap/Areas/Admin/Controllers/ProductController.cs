@@ -34,46 +34,63 @@ namespace _02_BaiTap.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task <IActionResult> Create(Product product) // IFormFile? ImageFile
+        public async Task<IActionResult> Create(Product product, IFormFile? HinhAnh)
         {
-            //// In ra console để xem có nhận được dữ liệu từ form không
-            //Console.WriteLine($"Tên SP: {product.TenSp}");
-            Console.WriteLine($"DonGia {product.DonGia}");
-            //Console.WriteLine($"Thương hiệu: {product.ThuongHieu}");
-            //Console.WriteLine($"Loại SP: {product.MaLoaiDen}");
+            Console.WriteLine($"👉 Nhận được dữ liệu thêm sản phẩm: {product.TenSP}");
 
+            // B1: Kiểm tra model hợp lệ
             if (!ModelState.IsValid)
             {
-                
-                _context.Add(product);
-                _context.SaveChanges();
-                TempData["success"] = "Thêm sản phẩm thành công";
+                Console.WriteLine("❌ ModelState KHÔNG hợp lệ!");
+                foreach (var key in ModelState.Keys)
+                {
+                    var state = ModelState[key];
+                    foreach (var error in state.Errors)
+                    {
+                        Console.WriteLine($"   - {key}: {error.ErrorMessage}");
+                    }
+                }
+
+                TempData["error"] = "Dữ liệu không hợp lệ, vui lòng kiểm tra lại!";
+                return View(product);
+            }
+
+            // B2: Xử lý upload hình ảnh (nếu có)
+            if (HinhAnh != null && HinhAnh.Length > 0)
+            {
+                string uploadsFolder = Path.Combine(_env.WebRootPath, "images");
+                if (!Directory.Exists(uploadsFolder))
+                {
+                    Directory.CreateDirectory(uploadsFolder);
+                }
+
+                string uniqueFileName = Guid.NewGuid().ToString() + "_" + HinhAnh.FileName;
+                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await HinhAnh.CopyToAsync(stream);
+                }
+
+                product.HinhAnh = "/images/" + uniqueFileName;
+            }
+
+            // B3: Thêm sản phẩm vào database
+            try
+            {
+                _context.Products.Add(product);
+                await _context.SaveChangesAsync();
+
+                TempData["success"] = "✅ Thêm sản phẩm thành công!";
+                Console.WriteLine("✅ Đã thêm sản phẩm thành công!");
                 return RedirectToAction("Index");
             }
-            return View(product);
-
-            //// Nếu có ảnh thì lưu
-            //if (ImageFile != null && ImageFile.Length > 0)
-            //{ 
-            //    string uploadsFolder = Path.Combine(_env.WebRootPath, "images");
-            //    if (!Directory.Exists(uploadsFolder))
-            //    {
-            //        Directory.CreateDirectory(uploadsFolder);
-            //    }
-
-            //    string uniqueFileName = Guid.NewGuid().ToString() + "_" + ImageFile.FileName;
-            //    string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-            //    using (var fileStream = new FileStream(filePath, FileMode.Create))
-            //    {
-            //        ImageFile.CopyTo(fileStream);
-            //    }
-            //    product.HinhAnh = "/images/" + uniqueFileName;
-            //}
-
-            
-
-            //Console.WriteLine("✅ Đã thêm sản phẩm thành công!");
-            //return RedirectToAction("Index");
+            catch (Exception ex)
+            {
+                TempData["error"] = "❌ Lỗi khi thêm sản phẩm!";
+                Console.WriteLine($"❌ Lỗi khi thêm sản phẩm: {ex.Message}");
+                return View(product);
+            }
         }
 
 
