@@ -2,6 +2,7 @@ using _02_BaiTap.Models;
 using Microsoft.EntityFrameworkCore;
 
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDistributedMemoryCache();  // Dùng b? nh? t?m
@@ -11,6 +12,12 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
+
+
+
+
+builder.Services.AddDbContext<DbShopLightContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("dbShopLight")));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -32,6 +39,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+
+
 app.UseHttpsRedirection();
 
 app.UseSession();
@@ -50,11 +59,13 @@ app.UseEndpoints(endpoints =>
         pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}"
     );
 
+
     endpoints.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}"
     );
 });
+
 
 
 app.Run();

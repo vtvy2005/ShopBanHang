@@ -1,6 +1,8 @@
 ﻿//Thanh Vỹ - Model sản phẩm - 8/10/2025
+using System.ComponentModel.DataAnnotations.Schema;
 namespace _02_BaiTap.Models
 {
+    [Table("Produc")]
     public class Product
     {
         public int MaSP { get; set; }
@@ -16,10 +18,12 @@ namespace _02_BaiTap.Models
         public string? thuongHieu { get; set; }
         public int so_Luong_Ton { get; set; }
         public bool trangThai { get; set; }
-
+        public string? vatLieu { get; set; }
         public string? tenLoaiSP { get; set; }
+        public virtual ICollection<GioHang> GioHangs { get; set; } = new List<GioHang>();
+
+        public virtual LoaiSanPham? MaLoaiDenNavigation { get; set; }
 
 
-      
     }
 }

@@ -1,6 +1,10 @@
+
 ﻿// Trong Tinh
 
 using _02_BaiTap.Models;
+
+using System.Diagnostics;
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;

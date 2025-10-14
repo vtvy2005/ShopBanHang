@@ -9,7 +9,6 @@ namespace _02_BaiTap.Areas.Admin.Middleware
         {
             var session = context.HttpContext.Session.GetString("admin");
 
-            // Nếu chưa đăng nhập, chuyển về trang login
             if (string.IsNullOrEmpty(session))
             {
                 context.Result = new RedirectToActionResult("Login", "Account", new { area = "Admin" });
