@@ -1,0 +1,77 @@
+﻿@model _02_BaiTap.Models.Product
+@{
+    ViewData["Title"] = "Edit Product";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="container-fluid">
+        <h2>Sửa sản phẩm</h2>
+
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="MaSP" />
+
+            <div class="form-group">
+                <label>Tên sản phẩm</label>
+                <input asp-for="TenSP" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Mã loại đèn</label>
+                <input asp-for="maLoaiDen" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Thương hiệu</label>
+                <input asp-for="thuongHieu" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Kích thước</label>
+                <input asp-for="kichThuoc" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Vật liệu</label>
+                <input asp-for="vatLieu" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Màu sắc</label>
+                <input asp-for="mauSac" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Đơn giá</label>
+                <input asp-for="DonGia" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Đơn giá khuyến mãi</label>
+                <input asp-for="DonGiaKhuyenMai" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Mô tả</label>
+                <textarea asp-for="MoTa" class="form-control"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Số lượng tồn</label>
+                <input asp-for="so_Luong_Ton" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Trạng thái</label>
+                <select asp-for="trangThai" class="form-control">
+                    <option value="true">Kích hoạt</option>
+                    <option value="false">Ẩn</option>
+                </select>
+            </div>
+
+            <br />
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+            <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>

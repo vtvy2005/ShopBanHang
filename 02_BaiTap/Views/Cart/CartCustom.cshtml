@@ -1,0 +1,167 @@
+﻿@model List<_02_BaiTap.Models.CartCustom>
+@{
+	ViewData["Title"] = "Cart Page";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container">
+	<div class="check-sec">
+		<div class="col-md-3 cart-total">
+			<a class="continue" href="product.html">Continue to basket</a>
+
+
+			<div class="price-details">
+				<h3>Chi Tiết Giá</h3>
+
+				@foreach (var sp in Model)
+				{
+					<span>Tên sản phẩm</span>
+					<span class="total1">@sp.TenSP</span>
+					<span>Đơn Giá</span>
+					<span class="total1">@sp.DonGia</span>
+					
+					@if (sp.DonGiaKhuyenMai !=0)
+					{
+						<span>Khuyến Mãi</span>
+						<span class="total1">Giảm [@((int)(((sp.DonGia - sp.DonGiaKhuyenMai) / sp.DonGia) * 100))%]</span>
+					}
+					else
+					{
+						<span>Khuyến Mãi</span>
+						<span > Không Có </span>
+					}
+
+					<div class="clearfix" style="border-top: 1px solid #ccc; margin: 10px 0;">
+
+						<style>
+							.cart-header {
+								border-top: 1px solid #ccc; /* tạo đường kẻ phía trên */
+								margin-top: 10px;
+								padding-top: 10px;
+							}
+
+
+						</style>
+
+					</div>
+
+
+				}
+
+				<ul class="total_price">
+					
+					@{
+						decimal tongtien = 0;
+						@foreach (var sp in Model)
+						{
+							var gia = (decimal)(sp.DonGiaKhuyenMai != null ? sp.DonGiaKhuyenMai : sp.DonGia);
+							tongtien += gia * (decimal)(sp.soLuong);
+						}
+
+						<span>Phí Vận Chuyển</span>
+						<span>
+							@((decimal)tongtien * 0.005m)
+						</span>
+						
+						
+						<hr />
+						<li class="last_price">
+
+							<span>Tổng Tiền</span>
+							<span class="total1">@((decimal)tongtien - ((decimal)tongtien * 0.005m))</span>
+							
+							
+						</li>
+
+
+					}
+				</ul>
+			</div>
+			<div class="clearfix"></div>
+			<div class="clearfix"></div>
+			<a class="order" href="#">Place Order</a>
+			<div class="total-item">
+				<h3>OPTIONS</h3>
+				<h4>COUPONS</h4>
+				<a class="cpns" href="#">Apply Coupons</a>
+			</div>
+		</div>
+		<div class="col-md-9 cart-items">
+			<h1>Giỏ Hàng Của Tôi </h1>
+
+			<script>
+				$(document).ready(function(c) {
+									$('.close1').on('click', function(c){
+										$('.cart-header').fadeOut('slow', function(c){
+											$('.cart-header').remove();
+										});
+										});
+									});
+			</script>
+
+			
+			@foreach (var sp in Model)
+			{
+				<div class="cart-header" id="sanpham-@sp.MaSP">
+					<!-- Nút X màu đỏ -->
+					<div class="btn-xoa-sp" id="btn-xoa-@sp.MaSP" style="cursor:pointer;">XXXXXXXXXXXX </div>
+
+					<div class="cart-sec simpleCart_shelfItem">
+						<div class="cart-item cyc">
+							<img src="@Url.Content(sp.HinhAnh)" alt="@sp.TenSP" />
+						</div>
+
+						<div class="cart-item-info">
+							<h3>@sp.TenSP</h3>
+							<ul class="qty">
+								<li><p>Size : @sp.kichThuoc</p></li>
+								<li><p>Qty : @sp.soLuong</p></li>
+							</ul>
+							<div class="delivery">
+								<p>Service Charges : Rs.100.00</p>
+								<span>Delivered in 2-3 bussiness days</span>
+								<div class="clearfix"></div>
+							</div>
+						</div>
+
+						<div class="clearfix"></div>
+					</div>
+				</div>
+			}
+
+			<script>
+				$(document).ready(function () {
+					$(".btn-xoa-sp").click(function () {
+						const maSP = $(this).attr("id").split("-")[2];
+						const maKH = 201;
+
+						if (confirm("Bạn có chắc muốn xóa sản phẩm này không?")) {
+							const data = {
+								MaSP: parseInt(maSP),
+								MaKH: maKH
+							};
+
+							$.ajax({
+								url: '/Cart/removeFromCart',
+								type: 'POST',
+								data: JSON.stringify(data),
+								contentType: 'application/json; charset=utf-8',
+								success: function (res) {
+									alert(res);
+									$("#sanpham-" + maSP).fadeOut(500, function () {
+										$(this).remove();
+									});
+								},
+								error: function (xhr) {
+									alert("Lỗi khi xóa sản phẩm: " + xhr.responseText);
+								}
+							});
+						}
+					});
+				});
+			</script>
+
+			
+			
+		</div>
+	</div>
+</div>

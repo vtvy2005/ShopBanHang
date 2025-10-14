@@ -1,0 +1,101 @@
+﻿@model _02_BaiTap.Models.SingleProduct
+
+@{
+	ViewData["Title"] = "Single";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<!--Trong Tinh - Chi tiết sản phẩm từ trang chủ - 10/10/2025  -->
+<div class="product">
+	<div class="container">
+		<div class="product-price1">
+			<div class="top-sing">
+				<div class="col-md-7 single-top">
+
+					<div class="flexslider">
+						<ul class="slides">
+
+							<!-- Ảnh chính lấy từ sản phẩm -->
+
+							<li data-thumb="@Url.Content(Model.sp.HinhAnh)">
+								<div class="thumb-image">
+									<img src="@Url.Content(Model.sp.HinhAnh)"
+										 data-imagezoom="true"
+										 class="img-responsive"
+										 alt="@Model.sp.TenSP" />
+								</div>
+							</li>
+
+							<li data-thumb="@Url.Content("~/images/si2.jpg")">
+								<div class="thumb-image">
+									<img src="@Url.Content("~/images/si2.jpg")" data-imagezoom="true" class="img-responsive" alt="" />
+								</div>
+							</li>
+
+							<li data-thumb="@Url.Content("~/images/si3.jpg")">
+								<div class="thumb-image">
+									<img src="@Url.Content("~/images/si3.jpg")" data-imagezoom="true" class="img-responsive" alt="" />
+								</div>
+							</li>
+
+						</ul>
+					</div>
+
+
+					<script src="~/js/imagezoom.js"></script>
+					<script defer src="~/js/jquery.flexslider.js"></script>
+					<script>
+						// Can also be used with $(document).ready()
+						$(window).load(function() {
+						  $('.flexslider').flexslider({
+							animation: "slide",
+							controlNav: "thumbnails"
+						  });
+						});
+					</script>
+
+				</div>
+				<div class="col-md-5 single-top-in simpleCart_shelfItem">
+					<div class="single-para ">
+						<h4>@Model.sp.TenSP </h4>
+						@if (Model.sp.DonGiaKhuyenMai != null)
+						{
+							<h5 class="item_price">@Model.sp.DonGiaKhuyenMai</h5>
+
+						}
+						else
+						{
+							<h5 class="item_price">@Model.sp.DonGia</h5>
+
+						}
+						
+						<p class="para">@Model.sp.MoTa </p>
+						<div class="prdt-info-grid">
+							<ul>
+								<li>- Thương hiệu : @Model.sp.thuongHieu</li>
+								<li>- Kích thước :@Model.sp.kichThuoc</li>
+								<li>- Màu sắc : @Model.sp.mauSac</li>
+								<li>- Vật Liệu : </li>
+							</ul>
+						</div>
+						<div class="check">
+							<p><span class="glyphicon glyphicon-map-marker" aria-hidden="true"></span>Enter pin code for delivery &amp; availability</p>
+							<form class="navbar-form">
+								<div class="form-group">
+									<input type="text" class="form-control" placeholder="Enter Pin code">
+								</div>
+								<button type="submit" class="btn btn-default">Verify</button>
+							</form>
+						</div>
+						<a href="#" class="add-cart item_add">ADD TO CART</a>
+					</div>
+				</div>
+				<div class="clearfix"> </div>
+			</div>
+		</div>
+		<div class="bottom-prdt">
+
+			@await Component.InvokeAsync("ProductList", new { soLuong = 4 })
+
+		</div>
+	</div>
+</div>

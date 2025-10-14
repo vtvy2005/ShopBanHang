@@ -1,0 +1,36 @@
+﻿@model IEnumerable<_02_BaiTap.Models.Product>
+
+	@foreach (var sp in Model)
+	{
+		<div class="col-md-3 feature-grid">
+			<a asp-controller="Home" asp-action="Single" asp-route-id="@sp.MaSP_Code">
+				<img src="@sp.HinhAnh" alt="@sp.TenSP" />
+				<div class="arrival-info">
+					<h4>@sp.TenSP</h4>
+				@if(sp.DonGiaKhuyenMai != null)
+				{
+					<p>@String.Format("{0:N0} đ", sp.DonGiaKhuyenMai)</p>
+
+				}
+				else
+				{
+					<p>@String.Format("{0:N0} đ", sp.DonGia)</p>
+
+				}
+
+					@if (sp.DonGiaKhuyenMai != null && sp.DonGiaKhuyenMai < sp.DonGia)
+					{
+						<span class="pric1"><del>@String.Format("{0:N0} đ", sp.DonGia)</del></span>
+						<span class="disc">[Giảm @((int)(((sp.DonGia - sp.DonGiaKhuyenMai) / sp.DonGia) * 100))%]</span>
+					}
+				</div>
+				<div class="viw">
+					<a asp-controller="Home" asp-action="Single" asp-route-id="@sp.MaSP_Code">
+						<span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span> View
+					</a>
+				</div>
+			</a>
+		</div>
+	}
+	<div class="clearfix"></div>
+

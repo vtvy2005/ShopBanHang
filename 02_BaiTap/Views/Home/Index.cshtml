@@ -1,8 +1,90 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿﻿@{
+	ViewData["Title"] = "Home Index";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+
+<div class="slider">
+	<div class="callbacks_container">
+		<ul class="rslides" id="slider">
+			<li>
+				<div class="banner1">
+					<div class="banner-info">
+						<h3>Morbi lacus hendrerit efficitur.</h3>
+						<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. consectetur adipiscing elit. consectetur adipiscing elit.</p>
+					</div>
+				</div>
+			</li>
+			<li>
+				<div class="banner2">
+					<div class="banner-info">
+						<h3>Phasellus elementum tincidunt.</h3>
+						<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. consectetur adipiscing elit. consectetur adipiscing elit.</p>
+					</div>
+				</div>
+			</li>
+			<li>
+				<div class="banner3">
+					<div class="banner-info">
+						<h3>Maecenas interposuere volutpat.</h3>
+						<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. consectetur adipiscing elit. consectetur adipiscing elit.</p>
+					</div>
+				</div>
+			</li>
+		</ul>
+	</div>
 </div>
+<!---->
+<script src="~/js/bootstrap.js"> </script>
+
+<!--Trong Tinh - Giao diện trang chủ - 10/10/2025  -->
+
+<div class="items">
+	<div class="container">
+		<div class="items-sec">
+			@await Component.InvokeAsync("ProductList", new { soLuong = 8 })
+		</div>
+	</div>
+</div>
+
+<!---->
+<div class="offers">
+	<div class="container">
+		<h3>End of Season Sale</h3>
+		<div class="offer-grids">
+			<div class="col-md-6 grid-left">
+				<a asp-controller="Home" asp-action="Single" asp-route-id="SP1020">
+					<div class="offer-grid1">
+						<div class="ofr-pic">
+							<img src="~/images/anh20.jpg" class="img-responsive" alt="" />
+						</div>
+						<div class="ofr-pic-info">
+							<h4>Đèn Sưởi Nhà Tắm 3 Bóng Hồng Ngoại</h4>
+							<span>Giảm Đến 30%</span>
+							<p>Mua Ngay</p>
+						</div>
+						<div class="clearfix"></div>
+					</div>
+				</a>
+			</div>
+			<div class="col-md-6 grid-right">
+				<a asp-controller="Home" asp-action="Single" asp-route-id="SP1019">
+					<div class="offer-grid2">
+						<div class="ofr-pic-info2">
+							<h4>GIẢM GIÁ CỐ ĐỊNH</h4>
+							<span>Giảm 11%</span>
+							<h5>Đèn Thanh LED T5 1.2m</h5>
+							<p>Mua Ngay</p>
+						</div>
+						<div class="ofr-pic2">
+							<img src="~/images/anh19.jpg" class="img-responsive" alt="" />
+						</div>
+						<div class="clearfix"></div>
+					</div>
+				</a>
+			</div>
+			<div class="clearfix"></div>
+		</div>
+	</div>
+</div>
+<!---->
