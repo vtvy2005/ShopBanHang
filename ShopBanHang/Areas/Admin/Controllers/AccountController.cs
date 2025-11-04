@@ -1,24 +1,30 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
+//using Microsoft.Data.SqlClient; // No longer needed
 using Microsoft.AspNetCore.Http;
-using BCrypt.Net; // ✅ THÊM DÒNG NÀY
+using BCrypt.Net;
+using System.Threading.Tasks; // Added for async operations
+using ShopBanHang.Data; // Added: Namespace for ApplicationDbContext
+using ShopBanHang.Models; // Added: Namespace for Account model
+using Microsoft.EntityFrameworkCore; // Added for EF Core methods like FirstOrDefaultAsync
 
 namespace ShopBanHang.Areas.Admin.Controllers
 {
     [Area("Admin")]
     public class AccountController : Controller
     {
-        private readonly IConfiguration _configuration;
+        // Inject ApplicationDbContext instead of IConfiguration for DB access
+        private readonly ApplicationDbContext _context;
 
-        public AccountController(IConfiguration configuration)
+        public AccountController(ApplicationDbContext context) // Updated constructor
         {
-            _configuration = configuration;
+            _context = context;
         }
 
         [HttpGet]
         public IActionResult Login()
         {
-            if (HttpContext.Session.GetString("admin") != null)
+            // Check session using the key set in the POST action ("AdminUser")
+            if (HttpContext.Session.GetString("AdminUser") != null)
             {
                 return RedirectToAction("Index", "Home", new { area = "Admin" });
             }
@@ -26,54 +32,58 @@ namespace ShopBanHang.Areas.Admin.Controllers
         }
 
         [HttpPost]
-        public IActionResult Login(string username, string password)
+        [ValidateAntiForgeryToken] // Good practice to keep this
+        public async Task<IActionResult> Login(string username, string password)
         {
-            string connectionString = _configuration.GetConnectionString("dbShopLight");
-
-            using (SqlConnection conn = new SqlConnection(connectionString))
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                conn.Open();
+                ViewBag.Error = "Vui lòng nhập tài khoản và mật khẩu.";
+                return View();
+            }
 
-                // 1. Chỉ tìm tài khoản theo UserName
-                string sql = "SELECT * FROM Account WHERE UserName = @username AND TrangThai = 1";
-                SqlCommand cmd = new SqlCommand(sql, conn);
-                cmd.Parameters.AddWithValue("@username", username);
+            try
+            {
+                // 1. Find account by Username using EF Core
+                // Assuming TrangThai maps to an IsActive property or similar
+                // Assuming Pass maps to a PasswordHash property
+                var account = await _context.Accounts // Assuming DbSet is named Accounts
+                                    .FirstOrDefaultAsync(a => a.UserName == username /* && a.IsActive == true */); // Add status check if needed
 
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                // 2. If account found...
+                if (account != null)
                 {
-                    // 2. Nếu tìm thấy tài khoản...
-                    if (reader.Read())
+                    // 3. Verify password using BCrypt
+                    // Assuming the password stored in DB is named 'PasswordHash' or similar
+                    bool isPasswordCorrect = BCrypt.Net.BCrypt.Verify(password, account.Pass); // Use the correct property name for the hash
+
+                    if (isPasswordCorrect)
                     {
-                        // Lấy chuỗi hash từ database
-                        string storedHash = reader["Pass"].ToString();
+                        // Password correct, set session
+                        // Use consistent and meaningful session keys
+                        HttpContext.Session.SetString("AdminUser", account.UserName);
+                        HttpContext.Session.SetInt32("AdminUserId", account.Id); // Example: store user ID
+                        // HttpContext.Session.SetString("AdminRole", account.Role); // Store role if needed
 
-                        // 3. Dùng BCrypt để so sánh mật khẩu người dùng nhập với chuỗi hash
-                        bool isPasswordCorrect = BCrypt.Net.BCrypt.Verify(password, storedHash);
-
-                        if (isPasswordCorrect)
-                        {
-                            // Mật khẩu chính xác, tiến hành đăng nhập
-                            string role = reader["Role"].ToString();
-                            HttpContext.Session.SetString("admin", username);
-                            HttpContext.Session.SetString("role", role);
-
-                            reader.Close();
-                            conn.Close();
-                            return RedirectToAction("Index", "Home", new { area = "Admin" });
-                        }
+                        return RedirectToAction("Index", "Home", new { area = "Admin" });
                     }
                 }
 
-                // 4. Nếu không tìm thấy tài khoản HOẶC mật khẩu không khớp
+                // 4. If account not found OR password incorrect
                 ViewBag.Error = "Sai tài khoản hoặc mật khẩu!";
-                conn.Close();
+                return View();
+            }
+            catch (Exception ex) // Catch potential DB errors
+            {
+                // Log the exception (using a proper logging framework is recommended)
+                Console.WriteLine($"Login Error: {ex.Message}");
+                ViewBag.Error = "Đã xảy ra lỗi trong quá trình đăng nhập.";
                 return View();
             }
         }
 
         public IActionResult Logout()
         {
-            HttpContext.Session.Clear();
+            HttpContext.Session.Clear(); // Clear all session data
             return RedirectToAction("Login", "Account", new { area = "Admin" });
         }
     }

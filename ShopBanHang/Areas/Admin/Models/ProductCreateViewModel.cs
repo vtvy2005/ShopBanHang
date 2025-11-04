@@ -1,8 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Http; // Thư viện để dùng IFormFile
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 
-// Đảm bảo namespace khớp với project của bạn
 namespace ShopBanHang.Areas.Admin.Models
 {
     public class ProductCreateViewModel
@@ -17,9 +16,11 @@ namespace ShopBanHang.Areas.Admin.Models
         public decimal DonGia { get; set; }
 
         [Display(Name = "Đơn giá khuyến mãi")]
+        [DataType(DataType.Currency)] // Optional: improves UI hint
         public decimal? DonGiaKhuyenMai { get; set; }
 
         [Display(Name = "Mô tả")]
+        [DataType(DataType.MultilineText)] // Optional: improves UI hint
         public string? MoTa { get; set; }
 
         [Display(Name = "Màu sắc")]
@@ -27,7 +28,7 @@ namespace ShopBanHang.Areas.Admin.Models
 
         [Required(ErrorMessage = "Vui lòng chọn loại sản phẩm")]
         [Display(Name = "Loại đèn")]
-        public int maLoaiDen { get; set; }
+        public int maLoaiDen { get; set; } // This will map to CategoryId
 
         [Display(Name = "Kích thước")]
         public string? kichThuoc { get; set; }
@@ -45,6 +46,6 @@ namespace ShopBanHang.Areas.Admin.Models
 
         [Required(ErrorMessage = "Vui lòng chọn ít nhất một ảnh")]
         [Display(Name = "Hình ảnh sản phẩm")]
-        public List<IFormFile> Images { get; set; }
+        public List<IFormFile> Images { get; set; } = new List<IFormFile>(); // Initialize list
     }
 }

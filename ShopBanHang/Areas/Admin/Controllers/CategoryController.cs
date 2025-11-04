@@ -1,5 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ShopBanHang.Models;
+using ShopBanHang.Models; // Namespace for Category model
+using ShopBanHang.Data; // Namespace for ApplicationDbContext
+using System.Threading.Tasks;
+using System;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations; // Needed for EF Core specifics if any
 
 namespace ShopBanHang.Areas.Admin.Controllers
 {
@@ -8,38 +13,59 @@ namespace ShopBanHang.Areas.Admin.Controllers
     [ApiController]
     public class CategoryController : ControllerBase
     {
-        private readonly DbHelper _dbHelper;
+        private readonly ApplicationDbContext _context; // Inject DbContext
 
-        public CategoryController(DbHelper dbHelper)
+        public CategoryController(ApplicationDbContext context) // Updated constructor
         {
-            _dbHelper = dbHelper;
+            _context = context;
         }
 
+        // DTO for creating a category
         public class CategoryCreateDto
         {
+            // Assuming your Category model has a 'Name' property
+            [Required(ErrorMessage = "Tên danh mục không được để trống.")]
             public string TenLoaiSP { get; set; }
         }
 
         [HttpPost("create")] // Route sẽ là /api/admin/category/create
         public async Task<IActionResult> CreateCategory([FromBody] CategoryCreateDto dto)
         {
-            if (dto == null || string.IsNullOrWhiteSpace(dto.TenLoaiSP))
+            // ModelState validation handles the Required attribute check
+            if (!ModelState.IsValid)
             {
-                return BadRequest("Tên danh mục không được để trống.");
+                return BadRequest(ModelState); // Returns detailed validation errors
             }
 
             try
             {
-                var newCategory = await _dbHelper.AddCategoryAsync(dto.TenLoaiSP);
-                if (newCategory != null)
+                // Map DTO to the Category entity
+                var newCategory = new Category
                 {
-                    return Ok(newCategory); // Trả về đối tượng danh mục vừa tạo
-                }
-                return StatusCode(500, "Không thể tạo danh mục mới.");
+                    // Map TenLoaiSP to the corresponding property in your Category model (e.g., Name)
+                    TenLoaiSp = dto.TenLoaiSP
+                    // Set other default properties if necessary
+                };
+
+                // Add to DbContext and Save
+                _context.Categories.Add(newCategory); // Assuming DbSet is named Categories
+                await _context.SaveChangesAsync();
+
+                // Return the created category (EF Core automatically populates the ID after saving)
+                // Use CreatedAtAction for proper RESTful response if you have a GetById endpoint
+                return Ok(newCategory);
+            }
+            catch (DbUpdateException dbEx) // Catch specific database update errors
+            {
+                // Log detailed error
+                Console.WriteLine($"Database update error: {dbEx.InnerException?.Message ?? dbEx.Message}");
+                return StatusCode(500, "Lỗi khi lưu vào cơ sở dữ liệu.");
             }
             catch (Exception ex)
             {
-                return StatusCode(500, "Lỗi server: " + ex.Message);
+                // Log general error
+                Console.WriteLine($"Server error: {ex.Message}");
+                return StatusCode(500, "Lỗi máy chủ nội bộ.");
             }
         }
     }

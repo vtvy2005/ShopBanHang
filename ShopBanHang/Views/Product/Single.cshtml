@@ -1,18 +1,74 @@
-﻿@{
-    ViewData["Title"] = "Chi tiết sản phẩm";
+﻿@model ShopBanHang.Models.Product // *** THÊM dòng này để khai báo kiểu Model ***
+@{
+    ViewData["Title"] = Model?.TenSP ?? "Chi tiết sản phẩm"; // Dùng tên SP làm tiêu đề
     Layout = "_Layout";
 }
+
 <div class="product">
     <div class="container">
         <div class="product-price1">
-            <div id="product-details-container" class="top-sing">
-                <div id="loading-message" class="col-md-12">
-                    <p style="text-align: center; font-size: 1.2em; padding: 100px;">Đang tải chi tiết sản phẩm...</p>
-                </div>
+            <div class="top-sing">
+                @if (Model != null) // *** KIỂM TRA Model có dữ liệu không ***
+                {
+                    // *** Phần HTML hiển thị chi tiết sản phẩm dùng @Model ***
+                    <div class="col-md-7 single-top">
+                        <div class="flexslider">
+                            <ul class="slides">
+                                <li data-thumb="@Model.HinhAnh">
+                                    @* Giả sử chỉ có 1 ảnh chính *@
+                                    <div class="thumb-image"> <img src="@Model.HinhAnh" data-imagezoom="true" class="img-responsive" alt="@Model.TenSP" /> </div>
+                                </li>
+                                @* Thêm các <li> khác nếu có nhiều ảnh *@
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-5 single-top-in simpleCart_shelfItem">
+                        @* Giữ lại class simpleCart_shelfItem nếu cần *@
+                        <div class="single-para ">
+                            <h4>@Model.TenSP</h4>
+
+                            @* Hiển thị giá *@
+                            @if (Model.DonGiaKhuyenMai.HasValue && Model.DonGiaKhuyenMai < Model.DonGia)
+                            {
+                                <h5 class="item_price">@string.Format("{0:C0}", Model.DonGiaKhuyenMai)</h5>
+                                <p>Giá gốc: <del>@string.Format("{0:C0}", Model.DonGia)</del></p>
+                            }
+                            else
+                            {
+                                <h5 class="item_price">@string.Format("{0:C0}", Model.DonGia)</h5>
+                            }
+
+                            <p class="para">@Html.Raw(Model.MoTa ?? "Sản phẩm này chưa có mô tả.")</p> @* Dùng Html.Raw nếu MoTa chứa HTML *@
+
+                            @* Hiển thị thông tin khác nếu cần *@
+                            <p>Loại: @(Model.Category?.TenLoaiSp ?? "N/A")</p> @* Lấy tên loại từ Category đã Include *@
+                            <p>Thương hiệu: @Model.thuongHieu</p>
+                            <p>Màu sắc: @Model.mauSac</p>
+                            <p>Kích thước: @Model.kichThuoc</p>
+                            <p>Còn lại: @Model.so_Luong_Ton</p>
+
+
+                            <div style="display: flex; align-items: center; margin: 15px 0;">
+                                <label for="quantity-input" style="margin-right: 10px;">Số lượng:</label>
+                                <input type="number" id="quantity-input" class="form-control item_quantity" value="1" min="1" style="width: 80px;"> @* Thêm class item_quantity nếu dùng simpleCart *@
+                            </div>
+
+                            @* Nút Add to Cart - Gán sự kiện bằng JavaScript bên dưới *@
+                            <a href="#" data-product-id="@Model.MaSP" class="add-cart add-cart-button">ADD TO CART</a>
+
+                        </div>
+                    </div>
+                    <div class="clearfix"> </div>
+                }
+                else
+                {
+                    // *** Thông báo nếu không tìm thấy sản phẩm ***
+                    <p class="text-center text-danger col-md-12">Không tìm thấy thông tin sản phẩm.</p>
+                }
             </div>
         </div>
         <div class="bottom-prdt">
-            @* Phần sản phẩm liên quan *@
+            @* Phần sản phẩm liên quan có thể gọi ViewComponent khác ở đây *@
         </div>
     </div>
 </div>
@@ -22,107 +78,52 @@
     <script defer src="~/js/jquery.flexslider.js"></script>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const productId = @ViewBag.ProductId;
-            if (productId > 0) {
-                loadProductDetails(productId);
-            } else {
-                document.getElementById('product-details-container').innerHTML = "<p class='text-center text-danger'>Không tìm thấy ID sản phẩm.</p>";
-            }
+        // Khởi tạo FlexSlider sau khi trang tải xong
+        $(window).load(function () {
+             // Kiểm tra xem .flexslider có tồn tại không trước khi khởi tạo
+             if ($('.flexslider').length > 0) {
+                 $('.flexslider').flexslider({
+                     animation: "slide",
+                     controlNav: "thumbnails"
+                 });
+             }
+
+             // Gán sự kiện click cho nút Add to Cart
+             $('.add-cart-button').on('click', function(event) {
+                 event.preventDefault(); // Ngăn chặn hành vi mặc định của thẻ <a>
+
+                 const button = $(this);
+                 const productId = parseInt(button.data('productId'));
+                 // Lấy quantity từ input gần nhất với nút được click
+                 const quantity = parseInt(button.closest('.single-para').find('#quantity-input').val());
+
+                 if (isNaN(quantity) || quantity <= 0) {
+                     alert('Vui lòng nhập số lượng hợp lệ.');
+                     return;
+                 }
+
+                 let cart = JSON.parse(localStorage.getItem('shoppingCart')) || [];
+                 const existingItem = cart.find(item => item.id === productId);
+
+                 if (existingItem) {
+                     existingItem.qty += quantity;
+                 } else {
+                     cart.push({ id: productId, qty: quantity });
+                 }
+
+                 localStorage.setItem('shoppingCart', JSON.stringify(cart));
+                 alert(`Đã thêm ${quantity} sản phẩm vào giỏ hàng!`);
+
+                 // Cập nhật số lượng hiển thị trên icon giỏ hàng (nếu có)
+                 // updateCartCount(); // Gọi hàm cập nhật giỏ hàng của bạn
+             });
         });
 
-        // Hàm addToCart này đã đúng, không cần sửa
-        function addToCart(event) {
-            event.preventDefault();
+        // Hàm format tiền tệ (có thể giữ lại nếu cần dùng ở chỗ khác)
+        // function formatCurrency(number) {
+        //     if (typeof number !== 'number') return '';
+        //     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(number);
+        // }
 
-            const button = event.currentTarget;
-            const productId = parseInt(button.dataset.productId);
-            const quantity = parseInt(document.getElementById('quantity-input').value);
-
-            if (isNaN(quantity) || quantity <= 0) {
-                alert('Vui lòng nhập số lượng hợp lệ.');
-                return;
-            }
-
-            let cart = JSON.parse(localStorage.getItem('shoppingCart')) || [];
-            const existingItem = cart.find(item => item.id === productId);
-
-            if (existingItem) {
-                existingItem.qty += quantity;
-            } else {
-                cart.push({ id: productId, qty: quantity });
-            }
-
-            localStorage.setItem('shoppingCart', JSON.stringify(cart));
-            alert(`Đã thêm ${quantity} sản phẩm vào giỏ hàng!`);
-        }
-
-        function formatCurrency(number) {
-            if (typeof number !== 'number') return '';
-            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(number);
-        }
-
-        async function loadProductDetails(id) {
-            const container = document.getElementById('product-details-container');
-            try {
-                const response = await fetch(`/api/products/${id}`);
-                if (!response.ok) throw new Error('Sản phẩm không tồn tại hoặc có lỗi xảy ra.');
-
-                const product = await response.json();
-
-                // Xóa message loading
-                const loadingMessage = document.getElementById('loading-message');
-                if (loadingMessage) loadingMessage.remove();
-
-                let priceHtml = `<h5 class="item_price">${formatCurrency(product.donGia)}</h5>`;
-                if (product.donGiaKhuyenMai && product.donGiaKhuyenMai < product.donGia) {
-                    priceHtml = `<h5 class="item_price">${formatCurrency(product.donGiaKhuyenMai)}</h5>
-                                 <p>Giá gốc: <del>${formatCurrency(product.donGia)}</del></p>`;
-                }
-
-                // ====================================================================
-                // === SỬA LỖI TẠI ĐÂY: XÓA CÁC CLASS CỦA simpleCart.js ================
-                // ====================================================================
-                const productHtml = `
-                    <div class="col-md-7 single-top">
-                        <div class="flexslider">
-                            <ul class="slides">
-                                <li data-thumb="${product.hinhAnh}">
-                                    <div class="thumb-image"><img src="${product.hinhAnh}" data-imagezoom="true" class="img-responsive" alt="${product.tenSP}" /></div>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-md-5 single-top-in">
-                        <div class="single-para">
-                            <h4>${product.tenSP}</h4>
-                            ${priceHtml}
-                            <p class="para">${product.moTa || 'Sản phẩm này chưa có mô tả.'}</p>
-
-                            <div style="display: flex; align-items: center; margin: 15px 0;">
-                                <label for="quantity-input" style="margin-right: 10px;">Số lượng:</label>
-                                <input type="number" id="quantity-input" class="form-control" value="1" min="1" style="width: 80px;">
-                            </div>
-
-                            <a href="#" data-product-id="${product.maSP}" class="add-cart">ADD TO CART</a>
-                        </div>
-                    </div>
-                    <div class="clearfix"></div>`;
-
-                container.innerHTML = productHtml;
-
-                // Gán sự kiện cho nút "ADD TO CART" sau khi nó được tạo ra
-                container.querySelector('.add-cart').addEventListener('click', addToCart);
-
-                // Khởi tạo lại plugin slider
-                $('.flexslider').flexslider({
-                    animation: "slide",
-                    controlNav: "thumbnails"
-                });
-            } catch (error) {
-                console.error('Lỗi khi tải chi tiết sản phẩm:', error);
-                container.innerHTML = `<p class="text-center text-danger">${error.message}</p>`;
-            }
-        }
     </script>
 }

@@ -2,25 +2,26 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ShopBanHang.Models
+namespace ShopBanHang.Models // Hoặc namespace đúng
 {
-    [Table("loaiSanPham")]
-    public partial class Category
+    [Table("loaiSanPham")] // Đảm bảo tên bảng khớp CSDL
+    public class Category
     {
         [Key]
         [Display(Name = "Mã loại sản phẩm")]
-        public int MaLoaiSp { get; set; }
+        public int MaLoaiSp { get; set; } // Khóa chính
 
-        [Display(Name = "Mã code loại sản phẩm")]
-        [StringLength(50)]
-        public string? MaLoaiSpCode { get; set; }
+        // public string? MaLoaiSpCode { get; set; } // <-- XÓA HOẶC COMMENT DÒNG NÀY
 
         [Required(ErrorMessage = "Vui lòng nhập tên loại sản phẩm")]
         [Display(Name = "Tên loại sản phẩm")]
-        [StringLength(150)]
-        public string TenLoaiSp { get; set; } = null!;
+        [StringLength(100)]
+        public string? TenLoaiSp { get; set; } // Tên loại
 
         [Display(Name = "Trạng thái")]
         public bool TrangThai { get; set; }
+
+        // Navigation property (nếu bạn đã thêm)
+        public virtual ICollection<Product>? Products { get; set; }
     }
 }

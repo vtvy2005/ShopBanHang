@@ -7,7 +7,7 @@ namespace ShopBanHang.Areas.Admin.Middleware
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
-            var session = context.HttpContext.Session.GetString("admin");
+            var session = context.HttpContext.Session.GetString("AdminUser");
 
             if (string.IsNullOrEmpty(session))
             {

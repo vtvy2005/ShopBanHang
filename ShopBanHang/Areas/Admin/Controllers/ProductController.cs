@@ -2,195 +2,169 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using ShopBanHang.Models;
 using ShopBanHang.Areas.Admin.Models;
+using ShopBanHang.Areas.Admin.Middleware;
+using Microsoft.EntityFrameworkCore; // *** Thêm using này ***
+using System.Threading.Tasks;
+using ShopBanHang.Data; // Đảm bảo using này tồn tại
+using System.Collections.Generic;
+using System.IO;
+using System;
+using System.Linq;
 
 namespace ShopBanHang.Areas.Admin.Controllers
 {
-    [Area("Admin")] // Khai báo Controller thuộc về khu vực Admin
+    [Area("Admin")]
+    [AdminAuthorize]
     public class ProductController : Controller
     {
-        private readonly DbHelper _dbHelper;
-        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly ApplicationDbContext _context; // *** Đã inject đúng ***
+        private readonly IWebHostEnvironment _webHostEnvironment; // *** Đã inject đúng ***
 
-        public ProductController(DbHelper dbHelper, IWebHostEnvironment webHostEnvironment)
+        public ProductController(ApplicationDbContext context, IWebHostEnvironment webHostEnvironment)
         {
-            _dbHelper = dbHelper;
+            _context = context;
             _webHostEnvironment = webHostEnvironment;
         }
 
-        // [GET] /Admin/Product hoặc /Admin/Product/Index
-        // Hiển thị danh sách tất cả sản phẩm
+        // Action Index() đã đúng
         public async Task<IActionResult> Index()
         {
             try
             {
-                var allProducts = await _dbHelper.GetAllProducts();
+                var allProducts = await _context.Products
+                                                .Include(p => p.Category) // Tải kèm Category
+                                                .ToListAsync();
                 return View(allProducts);
             }
             catch (Exception ex)
             {
-                // Nếu có lỗi khi truy cập DB, hiển thị thông báo
-                TempData["ErrorMessage"] = "Không thể tải danh sách sản phẩm. Lỗi: " + ex.Message;
-                return View(new List<Product>()); // Trả về view với danh sách rỗng
+                // *** Sử dụng ToString() để log chi tiết hơn khi debug ***
+                Console.WriteLine($"Error loading products: {ex.ToString()}");
+                TempData["ErrorMessage"] = "Không thể tải danh sách sản phẩm.";
+                return View(new List<Product>());
             }
         }
 
-        // [GET] /Admin/Product/Create
-        // Hiển thị form để tạo sản phẩm mới
+        // Action Create GET đã đúng
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             await PopulateCategoriesDropdown();
-            return View(new ProductCreateViewModel()); // Truyền vào một ViewModel rỗng
+            return View(new ProductCreateViewModel());
         }
 
-        // [POST] /Admin/Product/Create
-        // Xử lý dữ liệu khi người dùng submit form
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> Create(ProductCreateViewModel model)
-        //{
-        //    if (ModelState.IsValid)
-        //    {
-        //        var imageUrls = new List<string>();
-        //        string thumbnailImageUrl = null;
-
-        //        if (model.Images != null && model.Images.Any())
-        //        {
-        //            string uploadFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "products");
-        //            Directory.CreateDirectory(uploadFolder); // Tự động tạo thư mục nếu chưa tồn tại
-
-        //            foreach (var imageFile in model.Images)
-        //            {
-        //                string uniqueFileName = Guid.NewGuid().ToString() + "_" + imageFile.FileName;
-        //                string filePath = Path.Combine(uploadFolder, uniqueFileName);
-
-        //                using (var fileStream = new FileStream(filePath, FileMode.Create))
-        //                {
-        //                    await imageFile.CopyToAsync(fileStream);
-        //                }
-        //                imageUrls.Add("/images/products/" + uniqueFileName);
-        //            }
-        //            thumbnailImageUrl = imageUrls.FirstOrDefault(); // Lấy ảnh đầu tiên làm ảnh đại diện
-        //        }
-
-        //        // Ánh xạ từ ViewModel sang Model `Product` để lưu vào DB
-        //        var product = new Product
-        //        {
-        //            TenSP = model.TenSP,
-        //            DonGia = model.DonGia,
-        //            DonGiaKhuyenMai = model.DonGiaKhuyenMai,
-        //            HinhAnh = thumbnailImageUrl,
-        //            MoTa = model.MoTa,
-        //            mauSac = model.mauSac,
-        //            maLoaiDen = model.maLoaiDen,
-        //            kichThuoc = model.kichThuoc,
-        //            thuongHieu = model.thuongHieu,
-        //            so_Luong_Ton = model.so_Luong_Ton,
-        //            trangThai = model.trangThai
-        //        };
-
-        //        try
-        //        {
-        //            await _dbHelper.AddProductWithImagesAsync(product, imageUrls);
-        //            TempData["SuccessMessage"] = "Thêm sản phẩm mới thành công!";
-        //            return RedirectToAction("Index"); // Chuyển hướng về trang danh sách (PRG Pattern)
-        //        }
-        //        catch (Exception ex)
-        //        {
-        //            ModelState.AddModelError("", "Lỗi khi lưu vào database: " + ex.Message);
-        //        }
-        //    }
-
-        //    // Nếu model không hợp lệ, tải lại dropdown và hiển thị lại form với các lỗi
-        //    await PopulateCategoriesDropdown(model.maLoaiDen);
-        //    return View(model);
-        //}
-
-        //// Hàm helper để tránh lặp lại code tải danh sách loại sản phẩm
-        //private async Task PopulateCategoriesDropdown(object selectedCategory = null)
-        //{
-        //    var categories = await _dbHelper.GetAllCategories();
-        //    ViewBag.Categories = new SelectList(categories, "MaLoaiSp", "TenLoaiSp", selectedCategory);
-        //}
-
-
+        // Action Create POST - Sửa lại phần lưu vào DB
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ProductCreateViewModel model)
         {
+            // *** Xóa `.Include(p => p.Category)` vì không cần thiết khi chỉ kiểm tra ModelState ***
             if (ModelState.IsValid)
             {
-                var imageUrls = new List<string>();
+                var imageUrls = new List<string>(); // Giữ lại logic xử lý ảnh
                 string thumbnailImageUrl = null;
 
                 if (model.Images != null && model.Images.Any())
                 {
                     string uploadFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "products");
-                    Directory.CreateDirectory(uploadFolder); // Tự động tạo thư mục nếu chưa tồn tại
+                    Directory.CreateDirectory(uploadFolder);
 
                     var now = DateTime.Now;
                     string timestamp = now.ToString("yyyy_MM_dd_HH_mm_ss");
-
                     int index = 1;
 
                     foreach (var imageFile in model.Images)
                     {
-                        string fileExtension = Path.GetExtension(imageFile.FileName);
-  
-                        // (năm_tháng_ngày_giờ_phút_giây_index.phần_mở_rộng)
-                        string uniqueFileName = $"{timestamp}_{index}{fileExtension}";
-
-                        index++;
-
-                        string filePath = Path.Combine(uploadFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        if (imageFile.Length > 0) // Thêm kiểm tra file không rỗng
                         {
-                            await imageFile.CopyToAsync(fileStream);
-                        }
-                        imageUrls.Add("/images/products/" + uniqueFileName);
-                    }
-                    thumbnailImageUrl = imageUrls.FirstOrDefault(); // Lấy ảnh đầu tiên làm ảnh đại diện
-                }
+                            string fileExtension = Path.GetExtension(imageFile.FileName);
+                            string uniqueFileName = $"{timestamp}_{index}{fileExtension}";
+                            index++;
+                            string filePath = Path.Combine(uploadFolder, uniqueFileName);
 
-                // Ánh xạ từ ViewModel sang Model `Product` để lưu vào DB
+                            try
+                            {
+                                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                                {
+                                    await imageFile.CopyToAsync(fileStream);
+                                }
+                                imageUrls.Add(Path.Combine("/images/products/", uniqueFileName).Replace("\\", "/")); // Lưu đường dẫn tương đối
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"File upload error: {ex.ToString()}");
+                                ModelState.AddModelError("", $"Lỗi khi tải lên tệp: {imageFile.FileName}");
+                                await PopulateCategoriesDropdown(model.maLoaiDen);
+                                return View(model); // Trả về view nếu upload lỗi
+                            }
+                        }
+                    }
+                    thumbnailImageUrl = imageUrls.FirstOrDefault();
+                }
+                // *** Xóa dòng [Required] trên Images trong ViewModel nếu ảnh không bắt buộc ***
+                // Nếu ảnh bắt buộc mà không có ảnh nào, ModelState.IsValid sẽ là false và không vào đây
+
+                // Ánh xạ ViewModel sang Entity Product (Đã đúng)
                 var product = new Product
                 {
                     TenSP = model.TenSP,
                     DonGia = model.DonGia,
                     DonGiaKhuyenMai = model.DonGiaKhuyenMai,
-                    HinhAnh = thumbnailImageUrl,
+                    HinhAnh = thumbnailImageUrl, // Chỉ lưu ảnh đại diện vào bảng Product
                     MoTa = model.MoTa,
                     mauSac = model.mauSac,
-                    maLoaiDen = model.maLoaiDen,
+                    maLoaiDen = model.maLoaiDen, // Khóa ngoại
                     kichThuoc = model.kichThuoc,
                     thuongHieu = model.thuongHieu,
                     so_Luong_Ton = model.so_Luong_Ton,
                     trangThai = model.trangThai
+                    // Nếu bạn cần lưu tất cả imageUrls, cần tạo bảng ProductImage riêng
                 };
 
                 try
                 {
-                    await _dbHelper.AddProductWithImagesAsync(product, imageUrls);
+                    // *** THAY ĐỔI: Sử dụng EF Core để thêm sản phẩm ***
+                    _context.Products.Add(product); // Thêm entity vào DbSet
+                    await _context.SaveChangesAsync(); // Lưu thay đổi vào CSDL
+
                     TempData["SuccessMessage"] = "Thêm sản phẩm mới thành công!";
-                    return RedirectToAction("Index"); // Chuyển hướng về trang danh sách (PRG Pattern)
+                    return RedirectToAction(nameof(Index)); // Sử dụng nameof cho an toàn
                 }
-                catch (Exception ex)
+                catch (DbUpdateException dbEx) // Bắt lỗi cụ thể của EF Core
                 {
-                    ModelState.AddModelError("", "Lỗi khi lưu vào database: " + ex.Message);
+                    Console.WriteLine($"Database update error: {dbEx.InnerException?.Message ?? dbEx.Message}");
+                    ModelState.AddModelError("", "Lỗi khi lưu vào cơ sở dữ liệu. Vui lòng kiểm tra lại dữ liệu.");
+                }
+                catch (Exception ex) // Bắt lỗi chung
+                {
+                    Console.WriteLine($"Error saving product: {ex.ToString()}");
+                    ModelState.AddModelError("", "Đã xảy ra lỗi không mong muốn khi lưu sản phẩm.");
                 }
             }
 
-            // Nếu model không hợp lệ, tải lại dropdown và hiển thị lại form với các lỗi
+            // Nếu model không hợp lệ hoặc lưu lỗi, tải lại dropdown và hiển thị lại form
             await PopulateCategoriesDropdown(model.maLoaiDen);
             return View(model);
         }
 
-        // Hàm helper để tránh lặp lại code tải danh sách loại sản phẩm
-        private async Task PopulateCategoriesDropdown(object selectedCategory = null)
+        // Hàm helper - Sửa lại để dùng EF Core
+        private async Task PopulateCategoriesDropdown(object? selectedCategory = null) // Thêm "?" cho phép null
         {
-            var categories = await _dbHelper.GetAllCategories();
-            ViewBag.Categories = new SelectList(categories, "MaLoaiSp", "TenLoaiSp", selectedCategory);
+            try
+            {
+                // *** THAY ĐỔI: Sử dụng _context để lấy categories ***
+                var categories = await _context.Categories
+                                             .OrderBy(c => c.TenLoaiSp) // Sắp xếp theo tên
+                                             .ToListAsync();
+                // *** Đảm bảo tên thuộc tính "MaLoaiSp", "TenLoaiSp" khớp với Model Category.cs ***
+                ViewBag.Categories = new SelectList(categories, "MaLoaiSp", "TenLoaiSp", selectedCategory);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error loading categories for dropdown: {ex.ToString()}");
+                ViewBag.Categories = new SelectList(Enumerable.Empty<SelectListItem>()); // Trả về danh sách rỗng nếu lỗi
+                TempData["ErrorMessage"] = "Không thể tải danh sách loại sản phẩm."; // Thông báo lỗi
+            }
         }
     }
 }

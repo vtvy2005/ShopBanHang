@@ -1,82 +1,105 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ShopBanHang.Models;
+using ShopBanHang.Models; // Đảm bảo namespace này chứa Product, Category
+using Microsoft.EntityFrameworkCore;
+using ShopBanHang.Data; // Đảm bảo namespace này chứa ApplicationDbContext
+using System.Linq; // Cần thiết cho LINQ methods như Take()
+using System.Threading.Tasks; // Cần thiết cho async/await
+using System; // Cần thiết cho Exception
 
-namespace BaiTap_Luyen.Controllers
+namespace BaiTap_Luyen.Controllers // Hoặc namespace đúng của Controller này
 {
     public class ProductController : Controller
     {
-        private readonly DbHelper _dbHelper;
+        private readonly ApplicationDbContext _context;
 
-        // Inject DbHelper thông qua constructor
-        public ProductController(DbHelper dbHelper)
+        public ProductController(ApplicationDbContext context)
         {
-            _dbHelper = dbHelper;
+            _context = context;
         }
 
-        // Action này chỉ trả về View rỗng, JavaScript sẽ lo phần còn lại
         public IActionResult Index()
         {
             return View();
         }
 
         // Action cho trang chi tiết sản phẩm
-        public IActionResult Single(int id)
+        public async Task<IActionResult> Single(int id)
         {
-            // Logic cho trang chi tiết sản phẩm của bạn
-            ViewBag.ProductId = id;
-            return View();
+            var product = await _context.Products
+                                        // *** SỬA Ở ĐÂY: Thêm 'Category' ***
+                                        .Include(p => p.Category)
+                                        .FirstOrDefaultAsync(p => p.MaSP == id); // Tìm theo khóa chính MaSP
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            return View(product);
         }
 
         // === API ENDPOINTS ===
 
-
         [HttpGet]
-        [Route("api/products/{id}")] // Route sẽ có dạng /api/products/5
+        // Thêm :int để rõ ràng hơn (như đã sửa ở lần trước)
+        [Route("api/products/{id:int}")]
         public async Task<IActionResult> GetProductApi(int id)
         {
             try
             {
-                var product = await _dbHelper.GetProductByIdAsync(id);
+                // Sử dụng FindAsync vì MaSP là khóa chính
+                var product = await _context.Products.FindAsync(id);
+
                 if (product == null)
                 {
-                    return NotFound(); // Trả về lỗi 404 Not Found nếu không có sản phẩm
+                    return NotFound();
                 }
-                return Ok(product); // Trả về dữ liệu sản phẩm dạng JSON
+                return Ok(product);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                Console.WriteLine($"Error in GetProductApi(id={id}): {ex.ToString()}");
+                return StatusCode(500, "Internal server error.");
             }
         }
 
         [HttpGet]
         [Route("api/products")]
-        public async Task<IActionResult> GetProductsApi([FromQuery] int take = 0) // Thêm [FromQuery] int take
+        public async Task<IActionResult> GetProductsApi([FromQuery] int take = 0)
         {
             try
             {
-                // Truyền tham số 'take' vào DbHelper
-                var products = await _dbHelper.GetAllProducts(take);
+                IQueryable<Product> query = _context.Products;
+
+                if (take > 0)
+                {
+                    query = query.Take(take);
+                }
+
+                var products = await query.ToListAsync();
+
                 return Ok(products);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                Console.WriteLine($"Error in GetProductsApi(take={take}): {ex.ToString()}");
+                return StatusCode(500, "Internal server error.");
             }
         }
 
         [HttpGet]
-        [Route("api/categories")] // Route cho loại sản phẩm
+        [Route("api/categories")]
         public async Task<IActionResult> GetCategoriesApi()
         {
             try
             {
-                var categories = await _dbHelper.GetAllCategories();
-                return Ok(categories); // Trả về danh sách loại sản phẩm dạng JSON
+                var categories = await _context.Categories.ToListAsync();
+                return Ok(categories);
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
+                Console.WriteLine($"Error in GetCategoriesApi: {ex.ToString()}");
+                return StatusCode(500, "Internal server error.");
             }
         }
     }

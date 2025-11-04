@@ -4,6 +4,7 @@ namespace ShopBanHang.Models
 {
     public class Customer
     {
+        [Key]
         [Required]
         [Display(Name = "Mã khách hàng")]
         public int maKH { get; set; }

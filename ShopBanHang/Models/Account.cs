@@ -11,14 +11,14 @@ namespace ShopBanHang.Models
         [Key]
         public int Id { get; set; }
 
-        [StringLength(50)]
-        [Display(Name = "Mã tài khoản")]
-        public string? IdCode { get; set; }
+        //[StringLength(50)]
+        //[Display(Name = "Mã tài khoản")]
+        //public string? IdCode { get; set; }
 
-        [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập")]
-        [StringLength(50, ErrorMessage = "Tên đăng nhập tối đa 50 ký tự")]
-        [Display(Name = "Tên đăng nhập")]
-        public string UserName { get; set; } = null!;
+        [Required]
+        [StringLength(50)]
+        [Column("userName")] // Thêm dòng này nếu tên cột trong DB là userName
+        public string? UserName { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
         [StringLength(100, ErrorMessage = "Mật khẩu tối đa 100 ký tự")]

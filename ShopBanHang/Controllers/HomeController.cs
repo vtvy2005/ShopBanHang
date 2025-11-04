@@ -1,25 +1,29 @@
 using System.Diagnostics;
-using ShopBanHang.Models;
 using Microsoft.AspNetCore.Mvc;
-using ShopBanHang.Models;
+// using ShopBanHang.Models; // Namespace này ?ã ???c dùng ? d??i
+using ShopBanHang.Models; // ??m b?o namespace này ch?a ErrorViewModel
+// Không c?n using ShopBanHang.Data vì không dùng DbContext ? ?ây
 
-namespace ShopBanHang.Controllers
+namespace ShopBanHang.Controllers // Gi? ??nh namespace là ShopBanHang.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        // Không c?n inject ApplicationDbContext n?u Controller này không thao tác tr?c ti?p v?i DB
 
-        // S?A: G?p hai constructor thành M?T constructor duy nh?t
-        // Constructor này s? nh?n T?T C? các d?ch v? mà Controller c?n
+        // Constructor ch? c?n inject ILogger
         public HomeController(ILogger<HomeController> logger)
         {
-            // Kh?i t?o c? hai d?ch v?
             _logger = logger;
         }
 
         public IActionResult Index()
         {
-            return View();
+            // N?u trang ch? c?n hi?n th? s?n ph?m, b?n s? inject DbContext
+            // và l?y d? li?u ? ?ây. Ví d?:
+            // var products = await _context.Products.Take(10).ToListAsync();
+            // return View(products);
+            return View(); // Tr? v? View n?u không c?n d? li?u t? DB
         }
 
         // Action này dùng ?? hi?n th? trang l?i khi có v?n ??

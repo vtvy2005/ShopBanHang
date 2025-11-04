@@ -14,6 +14,7 @@ namespace ShopBanHang.Models
 
         [Display(Name = "Mã sản phẩm code")]
         [StringLength(50)]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public string? MaSP_Code { get; set; }
 
         [Required(ErrorMessage = "Vui lòng nhập tên sản phẩm")]
@@ -61,5 +62,8 @@ namespace ShopBanHang.Models
 
         [Display(Name = "Trạng thái")]
         public bool trangThai { get; set; }
+
+        [ForeignKey("maLoaiDen")]
+        public virtual Category? Category { get; set; }
     }
 }
