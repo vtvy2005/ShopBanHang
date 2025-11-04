@@ -14,7 +14,7 @@ namespace nhom_8.Areas.Admin.Controllers
                 return RedirectToAction("Login", "Account", new { area = "Admin" });
             }
 
-            // 🔥 Chặn cache từ trình duyệt
+            // Chặn cache từ trình duyệt
             Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
             Response.Headers["Pragma"] = "no-cache";
             Response.Headers["Expires"] = "0";

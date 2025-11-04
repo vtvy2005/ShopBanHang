@@ -36,18 +36,18 @@ namespace _02_BaiTap.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Product product, IFormFile? HinhAnh)
         {
-            Console.WriteLine($"👉 Nhận được dữ liệu thêm sản phẩm: {product.TenSP}");
+            //Console.WriteLine($"👉 Nhận được dữ liệu thêm sản phẩm: {product.TenSP}");
 
             // B1: Kiểm tra model hợp lệ
             if (!ModelState.IsValid)
             {
-                Console.WriteLine("❌ ModelState KHÔNG hợp lệ!");
+                //Console.WriteLine("❌ ModelState KHÔNG hợp lệ!");
                 foreach (var key in ModelState.Keys)
                 {
                     var state = ModelState[key];
                     foreach (var error in state.Errors)
                     {
-                        Console.WriteLine($"   - {key}: {error.ErrorMessage}");
+                        //Console.WriteLine($"   - {key}: {error.ErrorMessage}");
                     }
                 }
 
@@ -81,14 +81,14 @@ namespace _02_BaiTap.Areas.Admin.Controllers
                 _context.Products.Add(product);
                 await _context.SaveChangesAsync();
 
-                TempData["success"] = "✅ Thêm sản phẩm thành công!";
-                Console.WriteLine("✅ Đã thêm sản phẩm thành công!");
+                //TempData["success"] = "✅ Thêm sản phẩm thành công!";
+                //Console.WriteLine("✅ Đã thêm sản phẩm thành công!");
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
-                TempData["error"] = "❌ Lỗi khi thêm sản phẩm!";
-                Console.WriteLine($"❌ Lỗi khi thêm sản phẩm: {ex.Message}");
+                //TempData["error"] = "❌ Lỗi khi thêm sản phẩm!";
+                //Console.WriteLine($"❌ Lỗi khi thêm sản phẩm: {ex.Message}");
                 return View(product);
             }
         }
@@ -116,17 +116,17 @@ namespace _02_BaiTap.Areas.Admin.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            Console.WriteLine($"👉 ID nhận vào: {id}");
+            //Console.WriteLine($"👉 ID nhận vào: {id}");
             var product = await _context.Products.FirstOrDefaultAsync(p => p.MaSP == id);
 
             if (product == null)
             {
-                Console.WriteLine("❌ Không tìm thấy sản phẩm trong DB!");
+               // Console.WriteLine("❌ Không tìm thấy sản phẩm trong DB!");
                 TempData["error"] = "Không tìm thấy sản phẩm để sửa!";
                 return RedirectToAction("Index");
             }
 
-            Console.WriteLine($"✅ Đã tìm thấy sản phẩm: {product.TenSP}");
+            //Console.WriteLine($"✅ Đã tìm thấy sản phẩm: {product.TenSP}");
             return View(product);
         }
 
@@ -135,13 +135,13 @@ namespace _02_BaiTap.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Product product)
         {
-            Console.WriteLine($"👉 Nhận được yêu cầu sửa sản phẩm ID: {id}");
-            Console.WriteLine($"👉 Model nhận được: {product.MaSP} - {product.TenSP}");
+            //Console.WriteLine($"👉 Nhận được yêu cầu sửa sản phẩm ID: {id}");
+            //Console.WriteLine($"👉 Model nhận được: {product.MaSP} - {product.TenSP}");
 
             // 🧠 B1: Kiểm tra xem dữ liệu model có hợp lệ không
             if (!ModelState.IsValid)
             {
-                Console.WriteLine("❌ ModelState KHÔNG hợp lệ. Danh sách lỗi:");
+                //Console.WriteLine("❌ ModelState KHÔNG hợp lệ. Danh sách lỗi:");
 
                 // In ra toàn bộ lỗi để debug
                 foreach (var key in ModelState.Keys)
@@ -149,7 +149,7 @@ namespace _02_BaiTap.Areas.Admin.Controllers
                     var state = ModelState[key];
                     foreach (var error in state.Errors)
                     {
-                        Console.WriteLine($"   - {key}: {error.ErrorMessage}");
+                        //Console.WriteLine($"   - {key}: {error.ErrorMessage}");
                     }
                 }
 
@@ -161,7 +161,7 @@ namespace _02_BaiTap.Areas.Admin.Controllers
             if (id != product.MaSP)
             {
                 TempData["error"] = "Sai mã sản phẩm!";
-                Console.WriteLine("❌ Sai mã sản phẩm!");
+                //Console.WriteLine("❌ Sai mã sản phẩm!");
                 return RedirectToAction("Index");
             }
 
@@ -170,7 +170,7 @@ namespace _02_BaiTap.Areas.Admin.Controllers
             if (existingProduct == null)
             {
                 TempData["error"] = "Không tìm thấy sản phẩm trong CSDL!";
-                Console.WriteLine("❌ Không tìm thấy sản phẩm trong DB!");
+                //Console.WriteLine("❌ Không tìm thấy sản phẩm trong DB!");
                 return RedirectToAction("Index");
             }
 
@@ -192,13 +192,13 @@ namespace _02_BaiTap.Areas.Admin.Controllers
             {
                 await _context.SaveChangesAsync();
                 TempData["success"] = "✅ Cập nhật sản phẩm thành công!";
-                Console.WriteLine("✅ Đã cập nhật sản phẩm thành công!");
+                //Console.WriteLine("✅ Đã cập nhật sản phẩm thành công!");
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
             {
                 TempData["error"] = "Lỗi khi lưu thay đổi!";
-                Console.WriteLine($"❌ Lỗi khi lưu: {ex.Message}");
+                //Console.WriteLine($"❌ Lỗi khi lưu: {ex.Message}");
                 return View(product);
             }
         }

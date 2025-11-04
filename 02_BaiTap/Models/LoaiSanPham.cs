@@ -1,17 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace _02_BaiTap.Models;
-
-public partial class LoaiSanPham
+namespace _02_BaiTap.Models
 {
-    public int MaLoaiSp { get; set; }
+    [Table("LoaiSanPham")]
+    public partial class LoaiSanPham
+    {
+        [Key]
+        [Display(Name = "Mã loại sản phẩm")]
+        public int MaLoaiSp { get; set; }
 
-    public string? MaLoaiSpCode { get; set; }
+        [Display(Name = "Mã code loại sản phẩm")]
+        [StringLength(50)]
+        public string? MaLoaiSpCode { get; set; }
 
-    public string TenLoaiSp { get; set; } = null!;
+        [Required(ErrorMessage = "Vui lòng nhập tên loại sản phẩm")]
+        [Display(Name = "Tên loại sản phẩm")]
+        [StringLength(150)]
+        public string TenLoaiSp { get; set; } = null!;
 
-    public bool TrangThai { get; set; }
+        [Display(Name = "Trạng thái")]
+        public bool TrangThai { get; set; }
 
-    public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+        public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+    }
 }
